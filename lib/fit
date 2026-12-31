@@ -1,0 +1,34 @@
+#!/bin/sh
+# Builds the effect for the version of KWin that is installed here. KWin loads only effects that were built for exactly its version, so after every update of
+# KDE this runs again (units/lucemotion-fit.path). Until it is done, KDE uses its own animations.
+#   needed, begins, put, ended, away: as root.   build: as a user of its own without network, see units/lucemotion-fit.service
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -eu
+state=/var/lib/lucemotion; cache=${CACHE_DIRECTORY:-/var/cache/lucemotion}; made=$cache/out/bin/kwin/effects/plugins/lucemotion.so; src=/usr/share/lucemotion/src
+
+running() { QT_QPA_PLATFORM=offscreen kwin_wayland --version 2>/dev/null | sed -n 's/^kwin[^0-9]*\([0-9.]*\).*/\1/p' | head -1; }
+headers() { sed -n 's/^#define KWIN_PLUGIN_VERSION_STRING "\(.*\)"/\1/p' /usr/include/kwin/config-kwin.h 2>/dev/null; }
+places() { for d in /usr/lib/*/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do [ -d "$d/platforms" ] && echo "$d/kwin/effects/plugins"; done; true; }
+what() { echo "$(stat -Lc %i.%Y.%s /usr/bin/kwin_wayland).$(headers).$(cat "$src"/* | cksum | tr ' ' .)"; }     # this KWin and this Lucemotion
+say() { mkdir -p "$state"; printf '%s\n' "$@" > "$state/state.new"; chmod 0644 "$state/state.new"; mv "$state/state.new" "$state/state"; }
+together() {     # an update puts KWin and its headers in place one after the other
+    n=0; until [ -n "$(running)" ] && [ "$(running)" = "$(headers)" ]; do n=$((n + 1)); [ $n -le 60 ] || { echo "KWin is $(running), but its building files are $(headers). They have to be the same."; return 1; }; sleep 5; done
+}
+tries() { read -r of n < "$state/tries" 2>/dev/null || of=; [ "$of" = "$(what)" ] && echo "$n" || echo 0; }     # for this KWin and this Lucemotion
+
+case ${1:-} in
+needed)     # at every start of the computer as well: an update may have come while it was going up or down
+    if [ "$(sed -n 1p "$state/state" 2>/dev/null)" = "ready $(headers)" ] && [ "$(sed -n 2p "$state/state")" = "$(what)" ] && [ -f "$(places | head -1)/lucemotion.so" ]; then exit 1; fi
+    if [ "$(tries)" -ge 4 ]; then say "failed $(headers)"; exit 1; fi;;
+begins) n=$(tries); say working; echo "$(what) $((n + 1))" > "$state/tries";;     # counted first, so that nothing can make it build without end
+build)     # in the middle of an update a part may still be missing. Then it is started again after a while
+    export HOME="$cache" TMPDIR="$cache"; together; rm -rf "$cache/out"; { headers; what; } > "$cache/for"
+    cmake -S "$src" -B "$cache/out" -DWHAT=effect -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr; cmake --build "$cache/out" --parallel;;
+put)
+    [ -f "$made" ] && [ ! -L "$made" ]; [ "$(cat "$cache/for")" = "$(headers; what)" ] || { echo "KWin has changed while this was built"; exit 1; }
+    to=$(places | head -1); mkdir -p "$to"; install -m 0644 "$made" "$to/.lucemotion.new"; mv "$to/.lucemotion.new" "$to/lucemotion.so"; ! command -v restorecon >/dev/null || restorecon "$to/lucemotion.so"
+    say "ready $(headers)" "$(what)"; rm -rf "$cache/out" "$state/tries";;
+ended) case ${SERVICE_RESULT:-} in success|exec-condition) ;; *) if [ "$(tries)" -ge 4 ]; then say "failed $(headers)"; else say again; fi;; esac;;
+away) places | while read -r d; do rm -f "$d/lucemotion.so" "$d/.lucemotion.new"; rmdir "$d" "${d%/plugins}" "${d%/effects/plugins}" 2>/dev/null || true; done; rm -rf "$state" /var/cache/lucemotion /var/cache/private/lucemotion;;
+*) echo "fit needed|begins|build|put|ended|away"; exit 2;;
+esac

@@ -1,0 +1,10 @@
+[Unit]
+Description=Notices when an update brings another version of KDE's window manager
+
+[Path]
+PathChanged=/usr/bin/kwin_wayland
+PathChanged=/usr/include/kwin/config-kwin.h
+Unit=lucemotion-fit.service
+
+[Install]
+WantedBy=paths.target

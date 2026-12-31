@@ -1,0 +1,24 @@
+[Unit]
+Description=Fits Lucemotion to the installed version of KDE
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+CacheDirectory=lucemotion
+# Through the shell: under SELinux a program in /usr/lib that is started directly may not write
+ExecCondition=+/bin/sh /usr/lib/lucemotion/fit needed
+ExecStartPre=+/bin/sh /usr/lib/lucemotion/fit begins
+ExecStart=/bin/sh /usr/lib/lucemotion/fit build
+ExecStartPost=+/bin/sh /usr/lib/lucemotion/fit put
+ExecStopPost=+/bin/sh /usr/lib/lucemotion/fit ended
+Restart=on-failure
+RestartSec=120
+PrivateNetwork=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+Nice=10
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target

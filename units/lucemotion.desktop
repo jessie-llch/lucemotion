@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lucemotion
+GenericName=Window motion
+GenericName[de]=Fensterbewegung
+Comment=How windows open, close, minimize and resize
+Comment[de]=Wie Fenster auf- und zugehen, sich verkleinern und die Größe ändern
+Exec=lucemotion
+Icon=preferences-desktop-effects
+Categories=Qt;KDE;Settings;
+Keywords=animation;effects;windows;genie;

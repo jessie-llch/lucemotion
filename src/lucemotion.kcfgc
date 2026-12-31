@@ -1,0 +1,4 @@
+File=lucemotion.kcfg
+ClassName=LucemotionConfig
+NameSpace=KWin
+Singleton=true

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile arg="true"/>
+  <group name="Effect-lucemotion">
+    <!-- zoom, unroll, stretch, tilt, drop, point, rise, genie, fade, none -->
+    <entry name="Open" type="String"><default>genie</default></entry>
+    <entry name="Close" type="String"><default>genie</default></entry>
+    <!-- genie, drop, zoom, fade, none -->
+    <entry name="Minimize" type="String"><default>genie</default></entry>
+    <entry name="Resize" type="Bool"><default>true</default></entry>
+    <entry name="OpenTime" type="Int"><default>440</default><min>50</min><max>3000</max></entry>
+    <entry name="CloseTime" type="Int"><default>380</default><min>50</min><max>3000</max></entry>
+    <entry name="MinimizeTime" type="Int"><default>460</default><min>50</min><max>3000</max></entry>
+    <entry name="ResizeTime" type="Int"><default>380</default><min>50</min><max>3000</max></entry>
+    <entry name="Bounce" type="Int"><default>18</default><min>0</min><max>60</max></entry>
+    <!-- auto, on, off: simpler motion for weak graphics -->
+    <entry name="Light" type="String"><default>auto</default></entry>
+  </group>
+</kcfg>

@@ -1,0 +1,1 @@
+{ "KPlugin": { "Authors": [ { "Name": "Lucelabs" } ], "Category": "Window Open/Close Animation", "Description": "Windows open, close, minimize and resize like things with weight", "EnabledByDefault": false, "License": "GPL", "Name": "Lucemotion" } }
